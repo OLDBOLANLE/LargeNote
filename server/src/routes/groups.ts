@@ -5,7 +5,6 @@ import { requireAuth } from '../middleware/requireAuth.js';
 import { groupAccess, noteAccess } from '../lib/access.js';
 import { HttpError, uuid } from '../lib/security.js';
 import { accessChanged } from '../lib/realtime.js';
-import { sendMail } from '../lib/mail.js';
 export const groupsRouter = Router();
 groupsRouter.use(requireAuth);
 const name = z.string().trim().min(1).max(100);
@@ -72,11 +71,7 @@ groupsRouter.post('/:id/invite', async (req, res) => {
       expiresAt: new Date(Date.now() + 7 * 86400000),
     },
   });
-  await sendMail(
-    user.email,
-    'LARGENOTE group invitation',
-    `A group invitation is waiting at ${process.env.APP_URL ?? 'http://localhost:5173'}/app`,
-  );
+  accessChanged();
   res.status(201).json({ invitation });
 });
 groupsRouter.patch('/:id/members/:userId', async (req, res) => {

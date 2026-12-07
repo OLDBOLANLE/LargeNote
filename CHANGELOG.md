@@ -1,3 +1,15 @@
+# Username login and direct note sharing
+
+- Login accepts username or email without verification.
+- Sharing a note adds it directly to the registered recipient workspace and records the owner action. No mail delivery or acceptance link.
+- Group invitations remain in-app with Accept/Decline; SMTP is not used.
+- Shared views refresh on focus and periodically when open. No schema changes.
+
+# Authentication update — 7 December 2026
+
+- Removed mandatory email verification from registration, workspace access, sockets, and ownership transfer. Existing unverified accounts can sign in.
+- Password recovery and authenticated access remain enabled. No schema changes or database reset required.
+
 # LARGENOTE source upgrade
 
 - Reconciled the uploaded earlier source snapshot into one pnpm workspace with reproducible dependencies and root commands.

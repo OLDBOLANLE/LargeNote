@@ -10,8 +10,11 @@ LARGENOTE — Updated source project
 8. Run: pnpm dev
 9. Open http://localhost:5173
 
-Local verification and recovery emails are JSON files in server/.local-mail when SMTP is not configured.
+Local password recovery emails are JSON files in server/.local-mail when SMTP is not configured.
 Read README.md and docs/MIGRATIONS.md before using an existing database.
 Do not use prisma migrate reset on your real database.
 
 Included source covers the agreed features. Browser acceptance testing and real SMTP/hosting configuration remain necessary before production release. See docs/TESTING.md and docs/FEATURES.md.
+
+Email verification is not required. Create an account, then log in.
+For an existing installation, read AUTH-UPDATE.txt.

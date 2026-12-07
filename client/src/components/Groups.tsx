@@ -19,6 +19,8 @@ export default function Groups({
     api('/groups')
       .then((r) => setGroups(r.groups))
       .catch((e) => setError(message(e)));
+    const timer = window.setInterval(() => setRefresh((n) => n + 1), 15000);
+    return () => window.clearInterval(timer);
   }, [refresh]);
   useEffect(() => {
     const socket = io();
@@ -255,6 +257,8 @@ export function Invitations({ onChanged }: { onChanged: () => void }) {
     api('/invitations')
       .then((r) => setItems(r.invitations))
       .catch((e) => setError(message(e)));
+    const timer = window.setInterval(() => setRefresh((n) => n + 1), 15000);
+    return () => window.clearInterval(timer);
   }, [refresh]);
   async function respond(id: string, action: string) {
     setBusy(true);

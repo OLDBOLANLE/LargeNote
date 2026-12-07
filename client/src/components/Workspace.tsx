@@ -79,8 +79,12 @@ export default function Workspace({
   useEffect(() => {
     const s = io();
     s.on('access:changed', reload);
+    window.addEventListener('focus', reload);
+    const poll = window.setInterval(reload, 15000);
     return () => {
       s.disconnect();
+      window.removeEventListener('focus', reload);
+      window.clearInterval(poll);
     };
   }, [reload]);
   async function create(kind: 'note' | 'folder') {
@@ -304,7 +308,6 @@ function Account({ user, onLogout }: { user: User; onLogout: () => Promise<void>
       <div className="panel">
         <p>Username: {user.username ?? 'Not set on this older account'}</p>
         <p>Email: {user.email}</p>
-        <p>Email verified: {user.emailVerifiedAt ? 'Yes' : 'No'}</p>
         <a href="/forgot-password">Reset your password</a>
       </div>
       <section className="panel">

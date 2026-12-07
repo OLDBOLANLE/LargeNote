@@ -51,12 +51,15 @@ async function signup(label: string) {
     201,
   );
   a.id = reg.data.user.id;
-  const login = await call('/auth/login', 'POST', { email, password: a.password });
+  const login = await call('/auth/login', 'POST', {
+    identity: label === 'owner' ? username.toUpperCase() : email.toUpperCase(),
+    password: a.password,
+  });
   a.cookie = login.response.headers.getSetCookie()[0].split(';')[0];
-  await call('/notes', 'GET', undefined, a, 403);
-  const token = await tokenFor(email, 'verify');
-  await call('/auth/verify-email', 'POST', { token });
-  await call('/auth/verify-email', 'POST', { token }, undefined, 400);
+  // New accounts, including unverified records, can open the workspace immediately.
+  assert.equal(reg.data.user.emailVerifiedAt, null);
+  await call('/notes', 'GET', undefined, a);
+  checks++;
   return a;
 }
 function connect(a: Account) {
@@ -148,12 +151,15 @@ async function invite(a: Account, noteAccess: string, chatAccess: string) {
     await call(
       `/notes/${note.id}/invite`,
       'POST',
-      { identity: a.username, noteAccess, chatAccess },
+      { identity: a === reader ? a.email.toUpperCase() : a.username, noteAccess, chatAccess },
       owner,
       201,
     )
-  ).data.invitation;
-  await call(`/invitations/${i.id}/respond`, 'POST', { action: 'accept' }, a);
+  ).data.collaborator;
+  const list = await call('/notes?view=shared', 'GET', undefined, a);
+  assert(list.data.notes.some((n: { id: string }) => n.id === note.id));
+  assert.equal(i.userId, a.id);
+  await call(`/notes/${note.id}`, 'GET', undefined, a);
 }
 await invite(editor, 'suggest', 'post');
 await invite(reader, 'read', 'read');

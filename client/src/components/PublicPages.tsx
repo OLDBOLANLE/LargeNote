@@ -182,7 +182,7 @@ export default function PublicPage({ kind }: { kind: string }) {
               ],
               [
                 'Is SMS verification required?',
-                'No. LARGENOTE uses email verification and password recovery; phone numbers are collected at signup but not verified by SMS.',
+                'No. LARGENOTE uses email/password login and password recovery. No email or SMS verification is required; phone numbers are collected at signup.',
               ],
             ].map(([q, a]) => (
               <details key={q}>

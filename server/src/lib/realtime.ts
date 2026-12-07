@@ -15,9 +15,9 @@ export async function activeSocket(sessionId: string, userId: string) {
   if (!session || session.userId !== userId) return false;
   const user = await prisma.user.findUnique({
     where: { id: userId },
-    select: { authVersion: true, emailVerifiedAt: true },
+    select: { authVersion: true },
   });
-  return !!user?.emailVerifiedAt && user.authVersion === session.authVersion;
+  return !!user && user.authVersion === session.authVersion;
 }
 export async function noteEvent(noteId: string, event: string, payload: unknown) {
   if (!io) return;

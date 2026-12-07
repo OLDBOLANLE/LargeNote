@@ -5,7 +5,6 @@ import { requireAuth } from '../middleware/requireAuth.js';
 import { noteAccess, ownNote, groupAccess } from '../lib/access.js';
 import { cleanHtml, HttpError, permissions, uuid, revisionMatches } from '../lib/security.js';
 import { noteEvent, accessChanged } from '../lib/realtime.js';
-import { sendMail } from '../lib/mail.js';
 import { removeFiles } from '../lib/storage.js';
 export const notesRouter = Router();
 notesRouter.use(requireAuth);
@@ -294,22 +293,32 @@ notesRouter.post('/:id/invite', async (req, res) => {
   });
   if (!user) throw new HttpError(404, 'No registered user matches that email or username');
   if (user.id === uid) throw new HttpError(400, 'You already own this note');
-  const invitation = await prisma.invitation.create({
-    data: {
-      inviterId: uid,
-      targetEmail: user.email,
-      noteId: id,
-      noteAccess: d.noteAccess,
-      chatAccess: d.chatAccess,
-      expiresAt: new Date(Date.now() + 7 * 86400000),
-    },
+  const collaborator = await prisma.$transaction(async (tx) => {
+    const shared = await tx.noteCollaborator.upsert({
+      where: { noteId_userId: { noteId: id, userId: user.id } },
+      create: { noteId: id, userId: user.id, noteAccess: d.noteAccess, chatAccess: d.chatAccess },
+      update: { revoked: false, noteAccess: d.noteAccess, chatAccess: d.chatAccess },
+    });
+    await tx.invitation.updateMany({
+      where: { noteId: id, targetEmail: user.email, status: 'pending' },
+      data: { status: 'accepted' },
+    });
+    await tx.auditEvent.create({
+      data: {
+        noteId: id,
+        userId: uid,
+        action: 'note_shared',
+        detail: JSON.stringify({
+          userId: user.id,
+          noteAccess: d.noteAccess,
+          chatAccess: d.chatAccess,
+        }),
+      },
+    });
+    return shared;
   });
-  await sendMail(
-    user.email,
-    'LARGENOTE note invitation',
-    `You have a note invitation. Sign in at ${process.env.APP_URL ?? 'http://localhost:5173'}/app and open Invitations.`,
-  );
-  res.status(201).json({ invitation });
+  accessChanged();
+  res.status(201).json({ collaborator, message: 'Note added to their shared workspace.' });
 });
 notesRouter.post('/:id/groups', async (req, res) => {
   const uid = req.session.userId!,
@@ -343,8 +352,8 @@ notesRouter.post('/:id/transfer', async (req, res) => {
     where: { noteId_userId: { noteId: id, userId } },
     include: { user: true },
   });
-  if (!collaborator || collaborator.revoked || !collaborator.user.emailVerifiedAt)
-    throw new HttpError(400, 'Select an active, email-verified collaborator');
+  if (!collaborator || collaborator.revoked)
+    throw new HttpError(400, 'Select an active collaborator');
   await prisma.$transaction(async (tx) => {
     const moved = await tx.note.updateMany({
       where: { id, userId: uid },

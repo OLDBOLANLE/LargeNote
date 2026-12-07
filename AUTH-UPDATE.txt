@@ -1,0 +1,21 @@
+LARGENOTE: remove mandatory email verification
+
+Targets the previously delivered LARGENOTE source. Back up your project. If you changed these same files, compare before replacement.
+
+PATCH ZIP: Copy the contents of its LARGENOTE folder into your existing project root, replacing matching files. Keep server/.env, database, uploads and other files.
+FULL ZIP: Extract into a separate folder and copy your existing server/.env to its server folder. Keep the same database connection.
+
+Stop the previous server with Ctrl+C. From the project root in Git Bash run each command separately:
+pnpm install
+pnpm db:generate
+pnpm typecheck
+pnpm build
+pnpm dev
+
+No new migration or database reset is needed for this update.
+
+For Vercel and Render: commit updated source and redeploy BOTH frontend and backend. Render must run the rebuilt server. Keep existing environment variables and database. These files do not automatically change a live website.
+
+Result: Create Account -> Sign In with username OR email and password -> Workspace. Previously unverified accounts can log in too. Email/password login, sessions and permissions still protect the app. Note sharing is immediate: enter a registered username/email in Sharing, and the note appears in their Shared Notes. No acceptance or email is required. Group invitations appear inside Invitations with Accept/Decline; no email is sent. Password reset still uses your configured mail service.
+
+Vercel deployment: set Root Directory to client. The included client/vercel.json forwards /api to https://largenote.onrender.com. Confirm this is your Render service URL. Redeploy after pushing.

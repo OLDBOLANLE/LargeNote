@@ -22,8 +22,8 @@ export function attachSockets(server: HttpServer) {
       const user = req.session.userId
         ? await prisma.user.findUnique({ where: { id: req.session.userId } })
         : null;
-      if (!user?.emailVerifiedAt || user.authVersion !== req.session.authVersion)
-        throw new Error('Sign in and verify your email');
+      if (!user || user.authVersion !== req.session.authVersion)
+        throw new Error('Sign in to continue');
       socket.data.userId = user.id;
       socket.data.sessionId = req.sessionID;
       socket.data.username = user.username ?? 'Member';
@@ -45,8 +45,7 @@ export function attachSockets(server: HttpServer) {
         !session ||
         !user ||
         session.userId !== user.id ||
-        session.authVersion !== user.authVersion ||
-        !user.emailVerifiedAt
+        session.authVersion !== user.authVersion
       )
         throw new Error('Session expired');
     }

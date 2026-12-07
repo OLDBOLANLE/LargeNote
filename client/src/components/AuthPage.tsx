@@ -7,7 +7,7 @@ export default function AuthPage({
   mode,
   onLogin,
 }: {
-  mode: 'signin' | 'signup' | 'forgot-password' | 'reset-password' | 'verify-email';
+  mode: 'signin' | 'signup' | 'forgot-password' | 'reset-password';
   onLogin: (user: User) => void;
 }) {
   const [error, setError] = useState(''),
@@ -20,7 +20,6 @@ export default function AuthPage({
     signup: 'Make room for your ideas.',
     'forgot-password': 'Forgot your password?',
     'reset-password': 'Choose a new password.',
-    'verify-email': 'Verify your email.',
   };
   return (
     <PublicLayout>
@@ -31,9 +30,7 @@ export default function AuthPage({
           <p className="muted">
             {mode === 'signup'
               ? 'Private notes. Selected sharing. A space that feels like yours.'
-              : mode === 'verify-email'
-                ? 'Confirm this email link to activate your workspace.'
-                : 'A little space for your next thought.'}
+              : 'A little space for your next thought.'}
           </p>
           <form
             className="stack"
@@ -47,9 +44,7 @@ export default function AuthPage({
                 const path = mode === 'signin' ? 'login' : mode === 'signup' ? 'register' : mode;
                 const r = await api(`/auth/${path}`, 'POST', {
                   ...data,
-                  ...(['reset-password', 'verify-email'].includes(mode)
-                    ? { token: params.get('token') ?? '' }
-                    : {}),
+                  ...(mode === 'reset-password' ? { token: params.get('token') ?? '' } : {}),
                 });
                 if (mode === 'signin') {
                   onLogin(r.user);
@@ -67,7 +62,19 @@ export default function AuthPage({
               }
             }}
           >
-            {['signin', 'signup', 'forgot-password'].includes(mode) && (
+            {mode === 'signin' && (
+              <label>
+                Username or email
+                <input
+                  name="identity"
+                  required
+                  autoComplete="username"
+                  autoCapitalize="none"
+                  maxLength={254}
+                />
+              </label>
+            )}
+            {['signup', 'forgot-password'].includes(mode) && (
               <label>
                 Email
                 <input type="email" name="email" required autoComplete="email" maxLength={254} />
@@ -133,9 +140,7 @@ export default function AuthPage({
                     ? 'Create account'
                     : mode === 'forgot-password'
                       ? 'Send recovery email'
-                      : mode === 'reset-password'
-                        ? 'Change password'
-                        : 'Verify email'}
+                      : 'Change password'}
             </button>
           </form>
           {error && (
@@ -150,7 +155,9 @@ export default function AuthPage({
           )}
           {mode === 'signin' && (
             <>
-              <p className="notice">New account? Verify your email before opening the workspace.</p>
+              <p className="notice">
+                Create an account, then sign in. No email verification is required.
+              </p>
               <Link to="/forgot-password">Forgot password?</Link>
               <p>
                 <Link to="/signup">Create an account</Link>
@@ -160,11 +167,6 @@ export default function AuthPage({
           {mode === 'signup' && (
             <p>
               <Link to="/signin">Already registered? Sign in</Link>
-            </p>
-          )}
-          {mode === 'verify-email' && (
-            <p>
-              <Link to="/signin">Continue to sign in</Link>
             </p>
           )}
         </section>

@@ -25,25 +25,16 @@ authRouter.post('/register', async (req, res) => {
     },
     select: identitySelect,
   });
-  try {
-    await issueToken(user.id, user.email, 'verify');
-  } catch (error) {
-    console.error('Verification delivery failed', error);
-    res
-      .status(201)
-      .json({
-        user,
-        message: 'Account created, but email delivery failed. Use resend verification.',
-      });
-    return;
-  }
-  res.status(201).json({ user, message: 'Account created. Verify your email, then log in.' });
+  res.status(201).json({ user, message: 'Account created. You can now log in.' });
 });
 authRouter.post('/login', async (req, res) => {
   const d = loginSchema.parse(req.body);
-  const user = await prisma.user.findUnique({ where: { email: d.email } });
+  const identity = d.identity ?? d.email!;
+  const user = await prisma.user.findUnique({
+    where: identity.includes('@') ? { email: identity } : { username: identity },
+  });
   if (!user || !(await argon2.verify(user.passwordHash, d.password)))
-    throw new HttpError(401, 'Incorrect email or password');
+    throw new HttpError(401, 'Incorrect username, email or password');
   await new Promise<void>((resolve, reject) =>
     req.session.regenerate((e) => (e ? reject(e) : resolve())),
   );
@@ -90,33 +81,11 @@ authRouter.post('/logout', async (req, res) => {
   });
   res.json({ message: 'Logged out' });
 });
-authRouter.post(
-  '/resend-verification',
-  rateLimit({ windowMs: 60_000, limit: 3 }),
-  async (req, res) => {
-    const email = emailSchema.parse(req.body.email);
-    const user = await prisma.user.findUnique({ where: { email } });
-    if (user && !user.emailVerifiedAt) await issueToken(user.id, user.email, 'verify');
-    res.json({ message: 'If that account needs verification, an email has been sent.' });
-  },
-);
 authRouter.post('/forgot-password', rateLimit({ windowMs: 60_000, limit: 3 }), async (req, res) => {
   const email = emailSchema.parse(req.body.email);
   const user = await prisma.user.findUnique({ where: { email } });
   if (user) await issueToken(user.id, user.email, 'reset');
   res.json({ message: 'If that account exists, a reset email has been sent.' });
-});
-authRouter.post('/verify-email', async (req, res) => {
-  const token = z.string().length(64).parse(req.body.token);
-  await prisma.$transaction(async (tx) => {
-    const entry = await tx.authToken.findUnique({ where: { tokenHash: hashToken(token) } });
-    if (!entry || entry.kind !== 'verify' || entry.expiresAt < new Date())
-      throw new HttpError(400, 'Invalid or expired verification link');
-    const used = await tx.authToken.deleteMany({ where: { id: entry.id } });
-    if (!used.count) throw new HttpError(400, 'Link already used');
-    await tx.user.update({ where: { id: entry.userId }, data: { emailVerifiedAt: new Date() } });
-  });
-  res.json({ message: 'Email verified. You can now open your workspace.' });
 });
 authRouter.post('/reset-password', async (req, res) => {
   const d = z

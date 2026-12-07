@@ -621,7 +621,7 @@ export default function NotePanel({
                 e.preventDefault();
                 const d = new FormData(e.currentTarget);
                 void action(`/notes/${id}/invite`, 'POST', Object.fromEntries(d)).then((ok) => {
-                  if (ok) setNotice('Invitation created. Check delivery configuration for email.');
+                  if (ok) setNotice('Note added to their Shared Notes. No email confirmation is needed.');
                 });
               }}
             >

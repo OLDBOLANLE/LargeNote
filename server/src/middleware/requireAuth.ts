@@ -11,14 +11,5 @@ export const requireAuth: RequestHandler = async (req, res, next) => {
     res.status(401).json({ message: 'Session expired. Please log in again' });
     return;
   }
-  if (!user.emailVerifiedAt) {
-    res
-      .status(403)
-      .json({
-        message: 'Verify your email before opening the workspace',
-        code: 'EMAIL_UNVERIFIED',
-      });
-    return;
-  }
   next();
 };

@@ -36,11 +36,17 @@ export const registerSchema = z.object({
 });
 
 // LOGIN
-export const loginSchema = z.object({
-  email: emailSchema,
+export const loginSchema = z
+  .object({
+    identity: z.string().trim().toLowerCase().min(1).max(254).optional(),
+    email: z.string().trim().toLowerCase().min(1).max(254).optional(),
 
-  password: z
-    .string()
-    .min(1, 'Enter your password')
-    .max(128, 'Password must contain no more than 128 characters'),
-});
+    password: z
+      .string()
+      .min(1, 'Enter your password')
+      .max(128, 'Password must contain no more than 128 characters'),
+  })
+  .refine((data) => Boolean(data.identity || data.email), {
+    message: 'Enter your username or email',
+    path: ['identity'],
+  });

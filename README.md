@@ -34,11 +34,11 @@ pnpm dev
 Frontend: http://localhost:5173 · Backend: http://localhost:3001/api/health.
 The single `pnpm dev` command starts both applications. Stop with Ctrl+C.
 
-## Email verification and password recovery
+## Registration and password recovery
 
-Every account must verify its email before opening the workspace. Existing accounts from the earlier tutorial also need verification and must log in again after upgrading.
+Create an account, then sign in to open the workspace. Email verification is not required, including for existing accounts.
 
-For local development without SMTP, emails are **not sent externally**. Open the newest JSON file inside `server/.local-mail/` and open the link in its `text` field. The login flow has a resend-verification option. Password recovery uses the same outbox.
+For local development without SMTP, emails are **not sent externally**. Open the newest JSON file inside `server/.local-mail/` and open the link in its `text` field. Password recovery uses this outbox when SMTP is not configured.
 
 For real delivery, configure SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASSWORD and MAIL_FROM. Production requires a working SMTP service; do not claim email delivery until you test it. Tokens are single-use, stored hashed, and expire. Password resets invalidate earlier HTTP and socket sessions.
 
@@ -49,7 +49,8 @@ Phone number is required at signup. **SMS verification is not implemented or req
 - Create personal notes, folders, or unfiled notes. Search titles/content; move and rename notes and folders.
 - Use the rich-text toolbar for bold, italic, headings, lists, quotations and code. Autosave has a manual retry and protects unsaved drafts.
 - Trash notes, restore them, or permanently delete them after confirmation. Deleting a folder preserves its notes.
-- Open a note's Sharing tab to invite a registered email/username. The recipient accepts or declines under Invitations.
+- Sign in with your username or email and password; email verification is not required.
+- Open a note's Sharing tab and enter a registered email/username. The note appears automatically in their Shared Notes with the chosen permissions. No invitation email or acceptance is required. Group invitations appear under Invitations with Accept/Decline; no email is sent.
 - `read` note access is read-only. `suggest` access allows a proposed replacement; it does not directly edit the original. Owners approve or reject suggestions. Stale proposals cannot merge over newer versions.
 - Share a note with a group you administer. Explicit individual permissions override group grants. An explicit revoked collaborator cannot regain access through a group.
 - Note chat permissions are `none`, `read`, or `post`, separate from note permissions. Group chat also supports those permissions per member. Owners always administer their own space.
