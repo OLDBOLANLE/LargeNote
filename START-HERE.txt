@@ -1,0 +1,17 @@
+LARGENOTE — Updated source project
+
+1. Extract into a NEW folder. Keep your old project and database backup.
+2. Open Git Bash in the folder containing package.json and README.md.
+3. Run: pnpm install
+4. Copy server/.env.example to server/.env and enter your database URL and a random SESSION_SECRET.
+5. Run: pnpm db:generate
+6. Run: pnpm db:deploy
+7. Run: pnpm build
+8. Run: pnpm dev
+9. Open http://localhost:5173
+
+Local verification and recovery emails are JSON files in server/.local-mail when SMTP is not configured.
+Read README.md and docs/MIGRATIONS.md before using an existing database.
+Do not use prisma migrate reset on your real database.
+
+Included source covers the agreed features. Browser acceptance testing and real SMTP/hosting configuration remain necessary before production release. See docs/TESTING.md and docs/FEATURES.md.

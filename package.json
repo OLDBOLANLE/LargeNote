@@ -1,0 +1,19 @@
+{
+  "name": "largenote",
+  "version": "2.0.0",
+  "private": true,
+  "packageManager": "pnpm@11.25.0",
+  "scripts": {
+    "dev": "pnpm -r --parallel dev",
+    "build": "pnpm --filter server generate && pnpm -r build",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm --filter server test",
+    "db:deploy": "pnpm --filter server db:deploy",
+    "db:generate": "pnpm --filter server generate",
+    "format": "prettier --write client/src server/src server/tests",
+    "test:integration": "pnpm --filter server test:integration"
+  },
+  "devDependencies": {
+    "prettier": "^3.0.0"
+  }
+}

@@ -1,0 +1,13 @@
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+*.bak
+*.tsbuildinfo
+server/src/generated/
+server/uploads/
+server/.local-mail/
+resolution.txt
+cookies.txt
+.local-data/
