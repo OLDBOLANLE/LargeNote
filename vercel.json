@@ -1,4 +1,7 @@
 {
+  "framework": "vite",
+  "buildCommand": "pnpm --filter client run build",
+  "outputDirectory": "client/dist",
   "rewrites": [
     {
       "source": "/api/:path*",
